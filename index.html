@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#233F42">
+<meta name="description" content="Dashboard de acompanhamento semanal de obras — AIDEA Projetos e Consultoria">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Acompanhamento de Obra — AIDEA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#233F42;--verde-esc:#1D1E23;--laranja:#EC8029;--vermelho:#D00000;--bg:#EAEDEA;--card-bg:#FFFFFF;--border:#D8DCDA;--input-bg:#F4F6F4;--txt:#1A2626;--txt-leve:#5A7070}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:'Nunito Sans','Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);font-size:14px;line-height:1.55;min-height:100vh}
+/* HEADER */
+.site-header{background:var(--verde);position:sticky;top:0;z-index:300;box-shadow:0 2px 12px rgba(0,0,0,.28)}
+.header-inner{display:flex;align-items:stretch;min-height:58px}
+.header-brand{background:var(--verde-esc);padding:10px 16px;display:flex;flex-direction:column;justify-content:center;border-right:1px solid rgba(255,255,255,.08)}
+.brand-name{font-size:19px;font-weight:900;letter-spacing:4px;color:#fff;line-height:1}
+.brand-sub{font-size:7px;letter-spacing:1.8px;color:rgba(255,255,255,.5);text-transform:uppercase;margin-top:3px}
+.header-info{flex:1;padding:10px 14px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.header-tag{font-size:9px;letter-spacing:2px;color:rgba(255,255,255,.55);text-transform:uppercase}
+.header-obra{font-size:14px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-badge{background:var(--laranja);padding:10px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:62px}
+.badge-num{font-size:24px;font-weight:900;color:#fff;line-height:1}
+.badge-label{font-size:7px;letter-spacing:1.2px;color:rgba(255,255,255,.85);text-transform:uppercase}
+/* INSTALL BANNER */
+.install-banner{background:linear-gradient(135deg,var(--laranja),var(--vermelho));color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;border:none;width:100%;font-family:inherit;text-align:left;touch-action:manipulation}
+.install-banner.hidden{display:none}
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--verde-esc);color:#fff;padding:10px 22px;border-radius:24px;font-size:12px;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.3);z-index:400;transition:transform .3s ease;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.main{max-width:760px;margin:0 auto;padding:12px}
+/* CARDS */
+.card{background:var(--card-bg);border-radius:14px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 5px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.04)}
+.card-hd{background:var(--verde);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.card-hd-title{font-size:11px;font-weight:900;letter-spacing:1.8px;text-transform:uppercase;flex:1}
+.grupo-pill{background:var(--laranja);color:#fff;font-size:10px;font-weight:900;padding:3px 9px;border-radius:12px;flex-shrink:0}
+.expand-icon{font-size:14px;transition:transform .25s;flex-shrink:0}
+.card.collapsed .expand-icon{transform:rotate(-90deg)}
+.card-body{padding:16px}
+.card.collapsed .card-body{display:none}
+/* FORM */
+.label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.1px;color:var(--verde);display:block;margin-bottom:5px}
+.fields-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column}
+.field.full{grid-column:1/-1}
+.field input,.field textarea{border:1.5px solid var(--border);border-radius:9px;padding:9px 13px;font-family:inherit;font-size:14px;color:var(--txt);background:var(--input-bg);transition:border-color .2s,background .2s;width:100%}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--verde);background:#fff}
+.field textarea{resize:vertical;min-height:84px}
+/* PROGRESS */
+.progress-panel{background:var(--verde-esc);color:#fff;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:18px 20px}
+.pct-num{font-size:56px;font-weight:900;line-height:1}
+.pct-num sup{font-size:22px;font-weight:600;opacity:.7}
+.prog-label{font-size:9px;letter-spacing:2px;opacity:.6;text-transform:uppercase;margin-bottom:7px}
+.prog-bar-bg{background:rgba(255,255,255,.15);border-radius:4px;height:6px;overflow:hidden;margin-bottom:10px}
+.prog-bar-fill{height:100%;background:linear-gradient(to right,var(--laranja),var(--vermelho));border-radius:4px;transition:width .5s ease}
+.prog-stats{display:flex;flex-wrap:wrap;gap:6px}
+.ps{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700}
+.ps.c{background:rgba(46,125,50,.45)}.ps.a{background:rgba(236,128,41,.45)}.ps.w{background:rgba(245,127,23,.35)}.ps.n{background:rgba(255,255,255,.1)}
+/* ETAPAS */
+.etapa{border-top:1px solid var(--border);padding:14px 0}
+.etapa:first-child{border-top:none;padding-top:0}
+.etapa-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+.etapa-titulo{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--verde);flex:1}
+.status-badge-mini{flex-shrink:0;padding:3px 9px;border-radius:20px;font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.sb-ni{background:#ECEFF1;color:#607D8B}.sb-ea{background:#FFF3E0;color:#E65100}.sb-c{background:#E8F5E9;color:#1B5E20}.sb-ag{background:#FFFDE7;color:#F57F17}.sb-na{background:#FAFAFA;color:#9E9E9E}
+.etapa-dica{font-size:11px;color:var(--txt-leve);font-style:italic;margin-bottom:10px;line-height:1.4}
+/* STATUS BUTTONS */
+.status-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.s-btn{padding:6px 12px;border-radius:20px;border:2px solid var(--border);background:var(--input-bg);font-size:11px;font-weight:800;font-family:inherit;letter-spacing:.5px;text-transform:uppercase;color:var(--txt-leve);cursor:pointer;transition:all .15s;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.s-btn:active{transform:scale(.95)}
+.s-btn[data-s="nao-iniciado"].ativo{background:#607D8B;color:#fff;border-color:#607D8B}
+.s-btn[data-s="em-andamento"].ativo{background:var(--laranja);color:#fff;border-color:var(--laranja)}
+.s-btn[data-s="concluido"].ativo{background:#2E7D32;color:#fff;border-color:#2E7D32}
+.s-btn[data-s="aguardando"].ativo{background:#F57F17;color:#fff;border-color:#F57F17}
+.s-btn[data-s="na"].ativo{background:#9E9E9E;color:#fff;border-color:#9E9E9E}
+/* TEXTAREA OBS */
+.etapa-obs{width:100%;border:1.5px solid var(--border);border-radius:9px;padding:9px 13px;font-family:inherit;font-size:13px;color:var(--txt);resize:vertical;min-height:68px;background:var(--input-bg);transition:border-color .2s,background .2s;margin-bottom:10px}
+.etapa-obs:focus{outline:none;border-color:var(--verde);background:#fff}
+.etapa-obs::placeholder{color:#C0C8C8}
+/* FOTOS */
+.fotos-row{display:flex;flex-wrap:wrap;gap:8px}
+.foto-wrap{position:relative}
+.foto-img{width:80px;height:80px;object-fit:cover;border-radius:10px;border:2px solid var(--border);display:block}
+.foto-del{position:absolute;top:-6px;right:-6px;background:var(--vermelho);color:#fff;border:none;border-radius:50%;width:19px;height:19px;font-size:13px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
+.add-foto-lbl{width:80px;height:80px;border-radius:10px;border:2px dashed var(--border);background:var(--input-bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;font-size:10px;font-weight:700;color:var(--txt-leve);font-family:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.add-foto-lbl .ic{font-size:24px}
+.file-inp{display:none}
+.dvd{height:2px;background:linear-gradient(to right,var(--verde),var(--laranja));border-radius:2px;margin:12px 0}
+/* BUTTONS */
+.actions{padding:6px 0 20px;display:flex;flex-direction:column;gap:10px}
+.btn-pdf{display:block;width:100%;background:linear-gradient(135deg,var(--laranja) 0%,var(--vermelho) 100%);color:#fff;border:none;border-radius:13px;padding:17px 20px;font-size:14px;font-weight:900;text-transform:uppercase;letter-spacing:2px;cursor:pointer;font-family:inherit;text-align:center;box-shadow:0 4px 16px rgba(236,128,41,.38);touch-action:manipulation}
+.btn-pdf:active{transform:scale(.98)}
+.btn-sec{display:block;width:100%;background:#fff;color:var(--verde);border:2px solid var(--verde);border-radius:13px;padding:14px 20px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;cursor:pointer;font-family:inherit;text-align:center;touch-action:manipulation}
+.btn-sec:active{background:var(--verde);color:#fff}
+.btn-danger{display:block;width:100%;background:#fff;color:var(--vermelho);border:2px solid var(--vermelho);border-radius:13px;padding:13px 20px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;cursor:pointer;font-family:inherit;text-align:center;touch-action:manipulation}
+/* FOOTER */
+.site-footer{background:var(--verde-esc);color:#fff;padding:24px 20px;text-align:center;margin-top:8px}
+.footer-logo{font-size:22px;font-weight:900;letter-spacing:5px;margin-bottom:5px}
+.footer-tag{font-size:10px;font-style:italic;opacity:.45;margin-bottom:10px}
+.footer-contacts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 20px;font-size:10px;opacity:.55}
+/* PRINT */
+@media print{
+  *,*::before,*::after{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  body{background:#fff !important;font-size:11px}
+  .no-print,.install-banner{display:none !important}
+  .site-header{position:relative !important;box-shadow:none}
+  .header-inner{min-height:46px}
+  .brand-name{font-size:15px}
+  .badge-num{font-size:20px}
+  .main{padding:0;max-width:100%}
+  .card{box-shadow:none !important;border:1px solid #D8DCDA;border-radius:6px;margin-bottom:6px}
+  .card.collapsed .card-body{display:block !important}
+  .card-hd{padding:7px 12px}
+  .card-body{padding:10px 13px}
+  .etapa{padding:9px 0;break-inside:avoid}
+  .etapa-obs{border:1px solid #D8DCDA;background:#fff;min-height:30px;height:auto;resize:none}
+  .field input,.field textarea{border:1px solid #D8DCDA;background:#fff;padding:5px 9px}
+  .progress-panel{padding:12px 16px}
+  .pct-num{font-size:42px}
+  .add-foto-lbl,.foto-del,.actions,.toast{display:none !important}
+  .foto-img{width:64px;height:64px}
+  .fotos-row{gap:6px}
+  .site-footer{padding:14px 16px}
+  .footer-logo{font-size:16px}
+  .status-badge-mini{border:1px solid currentColor}
+  @page{size:A4;margin:10mm 12mm 14mm}
+  .card-hd,.progress-panel{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="brand-name">AIDEA</div>
+      <div class="brand-sub">Projetos &amp; Consultoria</div>
+    </div>
+    <div class="header-info">
+      <div class="header-tag">Acompanhamento de Obra</div>
+      <div class="header-obra" id="hdrObra">—</div>
+    </div>
+    <div class="header-badge">
+      <div class="badge-num" id="hdrVisita">–</div>
+      <div class="badge-label">Visita</div>
+    </div>
+  </div>
+</header>
+
+<!-- BANNER INSTALAR PWA — aparece automaticamente no Android -->
+<button class="install-banner hidden no-print" id="installBanner" onclick="installPWA()">
+  <span style="font-size:24px;flex-shrink:0">🚀</span>
+  <span style="flex:1">
+    <div style="font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:1px">Instalar como aplicativo</div>
+    <div style="font-size:11px;opacity:.85;margin-top:2px">Adicionar na tela inicial do celular</div>
+  </span>
+  <span style="background:rgba(255,255,255,.22);padding:6px 14px;border-radius:20px;font-size:11px;font-weight:800;flex-shrink:0;text-transform:uppercase">Instalar</span>
+</button>
+
+<div class="toast" id="toast">✓ Salvo automaticamente</div>
+
+<main class="main">
+
+  <!-- IDENTIFICAÇÃO -->
+  <div class="card" id="card-ident">
+    <div class="card-hd" onclick="toggleCard('card-ident')">
+      <span class="card-hd-title">Identificação da Obra</span>
+      <span class="expand-icon">▾</span>
+    </div>
+    <div class="card-body">
+      <div class="fields-grid">
+        <div class="field full"><label class="label" for="nomeObra">Nome da Obra</label><input type="text" id="nomeObra" placeholder="Ex.: Residência Gerlialda" autocomplete="off"></div>
+        <div class="field"><label class="label" for="cliente">Cliente / Proprietário</label><input type="text" id="cliente" placeholder="Nome do cliente" autocomplete="off"></div>
+        <div class="field"><label class="label" for="responsavel">Responsável AIDEA</label><input type="text" id="responsavel" placeholder="Arq. Igor Nunes" autocomplete="off"></div>
+        <div class="field"><label class="label" for="dataVisita">Data da Visita</label><input type="date" id="dataVisita"></div>
+        <div class="field"><label class="label" for="numVisita">Visita Nº</label><input type="number" id="numVisita" min="1" placeholder="1"></div>
+        <div class="field full"><label class="label" for="endereco">Endereço da Obra</label><input type="text" id="endereco" placeholder="Rua, nº, bairro — Teresina/PI" autocomplete="off"></div>
+        <div class="field full"><label class="label" for="obsGeral">Observações Gerais da Visita</label><textarea id="obsGeral" placeholder="Resumo da semana anterior, pontos de atenção, pendências, próximos passos..."></textarea></div>
+      </div>
+      <div class="dvd"></div>
+      <label class="label">Fotos Gerais da Visita</label>
+      <div class="fotos-row" id="fotosGerais" style="margin-bottom:8px;"></div>
+      <label class="add-foto-lbl no-print">
+        <span class="ic">📷</span><span>Adicionar</span>
+        <input type="file" class="file-inp" accept="image/*" multiple capture="environment" onchange="handleFotos('geral',this.files);this.value=''">
+      </label>
+    </div>
+  </div>
+
+  <!-- PROGRESSO -->
+  <div class="card">
+    <div class="card-hd" style="cursor:default;"><span class="card-hd-title">Progresso Geral da Obra</span></div>
+    <div class="progress-panel">
+      <div><div class="pct-num" id="pctNum">0<sup>%</sup></div></div>
+      <div>
+        <div class="prog-label">conclusão estimada</div>
+        <div class="prog-bar-bg"><div class="prog-bar-fill" id="progBar" style="width:0%"></div></div>
+        <div class="prog-stats">
+          <div class="ps c" id="stC">0 Concluídas</div>
+          <div class="ps a" id="stA">0 Em Andamento</div>
+          <div class="ps w" id="stW">0 Aguardando</div>
+          <div class="ps n" id="stN">0 Não Iniciadas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="grupos"></div>
+
+  <div class="actions no-print">
+    <button class="btn-pdf" onclick="gerarPDF()">📄 &nbsp;Gerar Relatório PDF</button>
+    <button class="btn-sec" onclick="novaVisita()">🔄 &nbsp;Iniciar Nova Visita</button>
+    <button class="btn-danger" onclick="limparTudo()">🗑 &nbsp;Limpar Tudo</button>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-logo">AIDEA</div>
+  <div class="footer-tag">"Tudo começa pela ideia."</div>
+  <div class="footer-contacts">
+    <span>(86) 9 9998-1134</span>
+    <span>contato@itsaidea.com</span>
+    <span>www.itsaidea.com</span>
+    <span>Av. Universitária, 213 — Ininga, Teresina/PI</span>
+  </div>
+</footer>
+
+<script>
+const GRUPOS=[
+  {id:'g01',num:'01',titulo:'Planejamento e Regularização',etapas:[
+    {id:'legaliz',t:'Aprovação e Legalização',d:'Alvará de construção, ART/RRT de projeto e execução, licenças ambientais'}]},
+  {id:'g02',num:'02',titulo:'Serviços Preliminares',etapas:[
+    {id:'limpeza',t:'Limpeza e Preparo do Terreno',d:'Limpeza, isolamento/tapume, sondagem do solo'},
+    {id:'marcacao',t:'Marcação da Obra',d:'Locação, gabarito, definição dos eixos'}]},
+  {id:'g03',num:'03',titulo:'Fundação',etapas:[
+    {id:'escavacao',t:'Escavação e Terraplanagem',d:'Movimentação de terra, cortes e aterros'},
+    {id:'fundacao',t:'Execução da Fundação',d:'Sapatas, radier ou estacas conforme projeto estrutural'},
+    {id:'imp-fund',t:'Impermeabilização da Fundação',d:'Proteção contra umidade ascendente'}]},
+  {id:'g04',num:'04',titulo:'Estrutura',etapas:[
+    {id:'pilares',t:'Pilares',d:'Armação e concretagem dos pilares'},
+    {id:'vigas',t:'Vigas',d:'Forma, armação e concretagem das vigas'},
+    {id:'lajes',t:'Lajes',d:'Execução das lajes (maciças, nervuradas ou pré-moldadas)'},
+    {id:'cintas',t:'Cintas e Vergas',d:'Cintas de amarração e vergas sobre vãos de esquadrias'}]},
+  {id:'g05',num:'05',titulo:'Cobertura',etapas:[
+    {id:'estr-cobert',t:'Estrutura da Cobertura',d:'Madeiramento ou estrutura metálica'},
+    {id:'telhas',t:'Telhas e Impermeabilização',d:'Assentamento de telhas, cumeeiras, manta asfáltica'},
+    {id:'calhas',t:'Calhas e Rufos',d:'Calhas, rufos e arremates de cobertura'}]},
+  {id:'g06',num:'06',titulo:'Fechamentos',etapas:[
+    {id:'alvenaria',t:'Alvenaria Interna e Externa',d:'Levantamento das paredes (bloco cerâmico ou concreto)'},
+    {id:'reboco',t:'Reboco, Emboço e Chapisco',d:'Revestimento argamassado interno e externo'},
+    {id:'esquadrias',t:'Instalação de Esquadrias',d:'Portas e janelas (alumínio/madeira/vidro)'},
+    {id:'imp-umid',t:'Impermeabilização de Áreas Úmidas',d:'Banheiros, lavanderia, cozinha, terraços e floreiras'}]},
+  {id:'g07',num:'07',titulo:'Instalações',etapas:[
+    {id:'hidraulica',t:'Instalação Hidráulica',d:'Tubulação de água fria, quente e esgoto'},
+    {id:'eletrica',t:'Instalação Elétrica',d:'Quadro, eletrodutos, fiação, pontos de luz e tomadas'},
+    {id:'ac-gas',t:'Infraestrutura A/C e Gás',d:'Drenos, suportes, shafts, pontos de gás'}]},
+  {id:'g08',num:'08',titulo:'Revestimentos — Pisos',etapas:[
+    {id:'piso-garagem',t:'Piso — Garagem (55,00 m²)',d:''},
+    {id:'piso-hall',t:'Piso — Hall de Entrada (4,51 m²)',d:''},
+    {id:'piso-sala',t:'Piso — Sala de Estar/Jantar (70,28 m²)',d:''},
+    {id:'piso-coz',t:'Piso — Cozinha (18,45 m²)',d:''},
+    {id:'piso-lavand',t:'Piso — Lavanderia (7,58 m²)',d:''},
+    {id:'piso-escrit',t:'Piso — Escritório (10,46 m²)',d:''},
+    {id:'piso-hosp',t:'Piso — Quarto de Hóspedes (10,56 m²)',d:''},
+    {id:'piso-bwc',t:'Piso — Banheiro Social / Lavabo (4,05 + 2,90 m²)',d:''},
+    {id:'piso-gourmet',t:'Piso — Área Gourmet (38,05 m²)',d:''}]},
+  {id:'g09',num:'09',titulo:'Revestimentos — Paredes e Forro',etapas:[
+    {id:'rev-coz',t:'Revestimento Parede — Cozinha',d:'Azulejo, porcelanato ou solução especificada em projeto'},
+    {id:'rev-bwcs',t:'Revestimento Parede — Banheiro Social',d:''},
+    {id:'rev-lavabo',t:'Revestimento Parede — Lavabo',d:''},
+    {id:'rev-lavand',t:'Revestimento Parede — Lavanderia',d:''},
+    {id:'forro-sala',t:'Forro/Gesso — Sala de Estar/Jantar',d:''},
+    {id:'forro-coz',t:'Forro/Gesso — Cozinha',d:''},
+    {id:'forro-escrit',t:'Forro/Gesso — Escritório',d:''},
+    {id:'forro-hosp',t:'Forro/Gesso — Quarto de Hóspedes',d:''},
+    {id:'forro-bwc',t:'Forro/Gesso — Banheiros',d:''},
+    {id:'forro-gourmet',t:'Forro/Gesso — Área Gourmet',d:''}]},
+  {id:'g10',num:'10',titulo:'Pintura',etapas:[
+    {id:'massa',t:'Massa Corrida e Preparação',d:'Emassamento, selador, lixamento de paredes e tetos'},
+    {id:'pint-ext',t:'Pintura Externa',d:'Fachada e áreas externas'},
+    {id:'pint-sala',t:'Pintura — Sala de Estar/Jantar',d:''},
+    {id:'pint-coz',t:'Pintura — Cozinha',d:''},
+    {id:'pint-escrit',t:'Pintura — Escritório',d:''},
+    {id:'pint-hosp',t:'Pintura — Quarto de Hóspedes',d:''},
+    {id:'pint-gourmet',t:'Pintura — Área Gourmet',d:''},
+    {id:'pint-garagem',t:'Pintura — Garagem',d:''}]},
+  {id:'g11',num:'11',titulo:'Acabamentos',etapas:[
+    {id:'loucas-bwc',t:'Louças e Metais — Banheiro Social',d:'Vaso sanitário, lavatório, chuveiro, torneira, acessórios'},
+    {id:'loucas-lavabo',t:'Louças e Metais — Lavabo',d:''},
+    {id:'loucas-lavand',t:'Louças e Metais — Lavanderia',d:''},
+    {id:'bancada-coz',t:'Bancada — Cozinha',d:'Pedra, porcelanato ou outra solução especificada'},
+    {id:'bancada-bwc',t:'Bancada — Banheiros',d:''},
+    {id:'iluminacao',t:'Luminárias e Iluminação',d:'Spots, arandelas, pendentes, fitas LED'},
+    {id:'tomadas',t:'Tomadas e Interruptores',d:'Espelhos, placas e acabamentos elétricos'},
+    {id:'rodapes',t:'Rodapés',d:'Instalação em todos os ambientes'}]},
+  {id:'g12',num:'12',titulo:'Mobiliário e Equipamentos',etapas:[
+    {id:'mov-coz',t:'Móveis Planejados — Cozinha',d:'Armários superiores, inferiores, ilha'},
+    {id:'mov-escrit',t:'Móveis Planejados — Escritório',d:''},
+    {id:'mov-hosp',t:'Móveis Planejados — Quarto de Hóspedes',d:''},
+    {id:'equipamentos',t:'Equipamentos (cooktop, forno, coifa)',d:''},
+    {id:'ac-install',t:'Instalação de Ar-Condicionado',d:'Splits, máquinas e finalização'}]},
+  {id:'g13',num:'13',titulo:'Área Externa e Paisagismo',etapas:[
+    {id:'pavim-ext',t:'Pavimentação Externa / Calçadas',d:'Passeio público, driveway, pisos externos'},
+    {id:'muro-portao',t:'Muro, Grades e Portão',d:''},
+    {id:'jardim',t:'Jardim e Paisagismo',d:'Substrato, pedras, plantas, grama'},
+    {id:'gourmet-acab',t:'Área Gourmet — Acabamentos Finais',d:'Churrasqueira, bancadas, revestimentos externos'}]},
+  {id:'g14',num:'14',titulo:'Entrega e Regularização Final',etapas:[
+    {id:'limpeza-final',t:'Limpeza Pós-Obra',d:'Limpeza fina de vidros, pisos, louças e bancadas'},
+    {id:'vistoria',t:'Vistoria Final',d:'Verificação geral, lista de pendências'},
+    {id:'habitese',t:'Habite-se',d:'Obtenção junto à prefeitura'},
+    {id:'averbacao',t:'Averbação da Construção',d:'Registro em cartório, regularização do imóvel'}]},
+];
+
+const KEY='aidea-obra-2434';
+let state={meta:{},fotosGerais:[],etapas:{}};
+function loadState(){try{const r=localStorage.getItem(KEY);if(r)state=JSON.parse(r);}catch(e){}}
+let saveTimer;
+function save(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(state));showToast();}catch(e){alert('Armazenamento cheio. Gere o PDF e limpe os dados.');}},600);}
+function showToast(){const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+function renderGrupos(){const c=document.getElementById('grupos');c.innerHTML='';GRUPOS.forEach(g=>{const card=document.createElement('div');card.className='card';card.id='card-'+g.id;card.innerHTML=`<div class="card-hd" onclick="toggleCard('card-${g.id}')"><span class="grupo-pill">${g.num}</span><span class="card-hd-title">${g.titulo}</span><span class="expand-icon">▾</span></div><div class="card-body"><div class="etapas-list" id="list-${g.id}"></div></div>`;c.appendChild(card);const list=document.getElementById('list-'+g.id);g.etapas.forEach(e=>list.appendChild(buildEtapa(e)));});}
+function buildEtapa(e){const div=document.createElement('div');div.className='etapa';div.dataset.id=e.id;const est=state.etapas[e.id]||{};const status=est.status||null;const obs=est.obs||'';div.innerHTML=`<div class="etapa-head"><div class="etapa-titulo">${e.t}</div><div class="status-badge-mini ${badgeClass(status)}" id="badge-${e.id}">${badgeLabel(status)}</div></div>${e.d?`<div class="etapa-dica">${e.d}</div>`:''}<div class="status-row">${statusBtn('nao-iniciado','Não Iniciado',e.id,status)}${statusBtn('em-andamento','Em Andamento',e.id,status)}${statusBtn('concluido','Concluído',e.id,status)}${statusBtn('aguardando','Aguardando',e.id,status)}${statusBtn('na','N/A',e.id,status)}</div><textarea class="etapa-obs" data-id="${e.id}" placeholder="Observações, detalhes por ambiente, pendências específicas..." oninput="onObsChange(this)">${escHtml(obs)}</textarea><div class="fotos-row" id="fotos-${e.id}"></div><label class="add-foto-lbl no-print" style="margin-top:8px;"><span class="ic">📷</span><span>Foto</span><input type="file" class="file-inp" accept="image/*" multiple capture="environment" onchange="handleFotos('${e.id}',this.files);this.value=''"></label>`;if(est.fotos)est.fotos.forEach((f,i)=>addFotoThumb('fotos-'+e.id,f,e.id,i));return div;}
+function statusBtn(s,label,etapaId,current){const ativo=current===s?' ativo':'';return`<button class="s-btn${ativo}" data-s="${s}" onclick="setStatus('${etapaId}','${s}',this)">${label}</button>`;}
+function badgeClass(s){return{'nao-iniciado':'sb-ni','em-andamento':'sb-ea','concluido':'sb-c','aguardando':'sb-ag','na':'sb-na'}[s]||'sb-ni';}
+function badgeLabel(s){return{'nao-iniciado':'Não Iniciado','em-andamento':'Em Andamento','concluido':'Concluído','aguardando':'Aguardando','na':'N/A'}[s]||'–';}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function toggleCard(id){document.getElementById(id).classList.toggle('collapsed');}
+function setStatus(etapaId,status,btn){if(!state.etapas[etapaId])state.etapas[etapaId]={};const prev=state.etapas[etapaId].status;if(prev===status){state.etapas[etapaId].status=null;btn.classList.remove('ativo');}else{state.etapas[etapaId].status=status;btn.closest('.status-row').querySelectorAll('.s-btn').forEach(b=>b.classList.remove('ativo'));btn.classList.add('ativo');}const cur=state.etapas[etapaId].status;const badge=document.getElementById('badge-'+etapaId);if(badge){badge.className='status-badge-mini '+badgeClass(cur);badge.textContent=badgeLabel(cur);}updateProgress();save();}
+function onObsChange(el){const id=el.dataset.id;if(!state.etapas[id])state.etapas[id]={};state.etapas[id].obs=el.value;save();}
+async function handleFotos(etapaId,files){if(!files||!files.length)return;if(etapaId==='geral'){if(!Array.isArray(state.fotosGerais))state.fotosGerais=[];}else{if(!state.etapas[etapaId])state.etapas[etapaId]={};if(!state.etapas[etapaId].fotos)state.etapas[etapaId].fotos=[];}for(const file of files){const b64=await compressImage(file,900,0.72);const cId=(etapaId==='geral')?'fotosGerais':'fotos-'+etapaId;const arr=(etapaId==='geral')?state.fotosGerais:state.etapas[etapaId].fotos;const idx=arr.length;arr.push(b64);addFotoThumb(cId,b64,etapaId,idx);}save();}
+function addFotoThumb(cId,src,etapaId,idx){const c=document.getElementById(cId);if(!c)return;const w=document.createElement('div');w.className='foto-wrap';w.id=`fw-${etapaId}-${idx}`;w.innerHTML=`<img class="foto-img" src="${src}" alt="Foto ${idx+1}"><button class="foto-del no-print" onclick="removeFoto('${etapaId}',${idx})">✕</button>`;c.appendChild(w);}
+function removeFoto(etapaId,idx){if(!confirm('Remover esta foto?'))return;if(etapaId==='geral'){state.fotosGerais.splice(idx,1);}else{if(state.etapas[etapaId]&&state.etapas[etapaId].fotos)state.etapas[etapaId].fotos.splice(idx,1);}const cId=(etapaId==='geral')?'fotosGerais':'fotos-'+etapaId;const c=document.getElementById(cId);if(!c){save();return;}c.innerHTML='';const arr=(etapaId==='geral')?state.fotosGerais:(state.etapas[etapaId]?state.etapas[etapaId].fotos||[]:[]);arr.forEach((f,i)=>addFotoThumb(cId,f,etapaId,i));save();}
+function compressImage(file,maxW,quality){return new Promise(resolve=>{const reader=new FileReader();reader.onload=ev=>{const img=new Image();img.onload=()=>{const canvas=document.createElement('canvas');let w=img.width,h=img.height;if(w>maxW){h=Math.round(h*maxW/w);w=maxW;}canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(img,0,0,w,h);resolve(canvas.toDataURL('image/jpeg',quality));};img.src=ev.target.result;};reader.readAsDataURL(file);});}
+function updateProgress(){let total=0,concluido=0,andamento=0,aguardando=0,naoIni=0;GRUPOS.forEach(g=>g.etapas.forEach(e=>{const s=state.etapas[e.id]&&state.etapas[e.id].status;if(s==='na')return;total++;if(s==='concluido')concluido++;else if(s==='em-andamento')andamento++;else if(s==='aguardando')aguardando++;else naoIni++;}));const pct=total?Math.round((concluido/total)*100):0;document.getElementById('pctNum').innerHTML=pct+'<sup>%</sup>';document.getElementById('progBar').style.width=pct+'%';document.getElementById('stC').textContent=concluido+' Concluída'+(concluido!==1?'s':'');document.getElementById('stA').textContent=andamento+' Em Andamento';document.getElementById('stW').textContent=aguardando+' Aguardando';document.getElementById('stN').textContent=naoIni+' Não Iniciada'+(naoIni!==1?'s':'');}
+function fillForm(){const m=state.meta||{};['nomeObra','cliente','responsavel','dataVisita','numVisita','endereco','obsGeral'].forEach(id=>{const el=document.getElementById(id);if(el&&m[id]!==undefined)el.value=m[id];});updateHeader();if(state.fotosGerais)state.fotosGerais.forEach((f,i)=>addFotoThumb('fotosGerais',f,'geral',i));}
+function watchMeta(){['nomeObra','cliente','responsavel','dataVisita','numVisita','endereco','obsGeral'].forEach(id=>{document.getElementById(id).addEventListener('input',()=>{if(!state.meta)state.meta={};state.meta[id]=document.getElementById(id).value;if(id==='nomeObra'||id==='numVisita')updateHeader();save();});});}
+function updateHeader(){const m=state.meta||{};document.getElementById('hdrObra').textContent=m.nomeObra||'—';document.getElementById('hdrVisita').textContent=m.numVisita||'–';}
+function gerarPDF(){window.print();}
+function novaVisita(){if(!confirm('Iniciar nova visita? Os status são mantidos, obs e fotos serão limpas. Confirmar?'))return;const m=state.meta||{};m.numVisita=parseInt(m.numVisita||0)+1;m.dataVisita=new Date().toISOString().split('T')[0];m.obsGeral='';state.fotosGerais=[];state.meta=m;GRUPOS.forEach(g=>g.etapas.forEach(e=>{if(state.etapas[e.id]){state.etapas[e.id].obs='';state.etapas[e.id].fotos=[];}}));save();location.reload();}
+function limparTudo(){if(!confirm('Tem certeza? Todos os dados, fotos e configurações serão apagados.'))return;localStorage.removeItem(KEY);location.reload();}
+
+/* === SERVICE WORKER + INSTALL BANNER (PWA) === */
+let deferredPrompt=null;
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js')
+      .then(r=>console.log('SW registrado:',r.scope))
+      .catch(e=>console.warn('SW:',e));
+  });
+}
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  const b=document.getElementById('installBanner');
+  if(b)b.classList.remove('hidden');
+});
+function installPWA(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(()=>{
+    deferredPrompt=null;
+    const b=document.getElementById('installBanner');
+    if(b)b.classList.add('hidden');
+  });
+}
+window.addEventListener('appinstalled',()=>{
+  const b=document.getElementById('installBanner');
+  if(b)b.classList.add('hidden');
+  deferredPrompt=null;
+});
+
+/* === INIT === */
+loadState();renderGrupos();fillForm();watchMeta();updateProgress();
+if(!state.meta||!state.meta.dataVisita)document.getElementById('dataVisita').value=new Date().toISOString().split('T')[0];
+if(!state.meta||!state.meta.nomeObra){document.getElementById('nomeObra').value='Residência Gerlialda';document.getElementById('cliente').value='Gerlialda';document.getElementById('responsavel').value='Arq. Igor Nunes';if(!state.meta)state.meta={};state.meta.nomeObra='Residência Gerlialda';state.meta.cliente='Gerlialda';state.meta.responsavel='Arq. Igor Nunes';updateHeader();}
+</script>
+</body>
+</html>

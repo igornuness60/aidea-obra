@@ -1,0 +1,27 @@
+{
+  "name": "AIDEA — Acompanhamento de Obra",
+  "short_name": "AIDEA Obra",
+  "description": "Dashboard de acompanhamento semanal de obras — AIDEA Projetos & Consultoria",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#233F42",
+  "theme_color": "#233F42",
+  "orientation": "portrait-primary",
+  "lang": "pt-BR",
+  "categories": ["productivity", "business"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
